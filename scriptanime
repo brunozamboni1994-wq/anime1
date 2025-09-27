@@ -1,0 +1,84 @@
+-- Anime Eternal GUI Script (One Hit Kill + Auto Farm)
+-- Feito para uso com Xeno
+
+local player = game.Players.LocalPlayer
+local replicated = game:GetService("ReplicatedStorage")
+
+-- Estados
+local oneHitActive = false
+local autoFarmActive = false
+
+-- Função One Hit Kill
+local function oneHitKill()
+    local mobs = workspace:FindFirstChild("Enemies")
+    if mobs then
+        for _, mob in pairs(mobs:GetChildren()) do
+            if mob:FindFirstChild("Humanoid") and mob:FindFirstChild("HumanoidRootPart") then
+                replicated.RemoteEvents.Attack:FireServer(mob, math.huge)
+            end
+        end
+    end
+end
+
+-- Função Auto Farm
+local function autoFarm()
+    local mobs = workspace:FindFirstChild("Enemies")
+    if mobs then
+        for _, mob in pairs(mobs:GetChildren()) do
+            if mob:FindFirstChild("HumanoidRootPart") then
+                player.Character.HumanoidRootPart.CFrame = mob.HumanoidRootPart.CFrame + Vector3.new(0, 5, 0)
+                wait(0.3)
+            end
+        end
+    end
+end
+
+-- Loop principal
+spawn(function()
+    while true do
+        if oneHitActive then pcall(oneHitKill) end
+        if autoFarmActive then pcall(autoFarm) end
+        wait(1)
+    end
+end)
+
+-- GUI
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 220, 0, 140)
+frame.Position = UDim2.new(0, 10, 0, 10)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.BorderSizePixel = 0
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 30)
+title.Text = "Anime Eternal Menu"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 18
+
+local btn1 = Instance.new("TextButton", frame)
+btn1.Size = UDim2.new(1, -20, 0, 40)
+btn1.Position = UDim2.new(0, 10, 0, 40)
+btn1.Text = "One Hit Kill [OFF]"
+btn1.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+btn1.TextColor3 = Color3.new(1, 1, 1)
+
+local btn2 = Instance.new("TextButton", frame)
+btn2.Size = UDim2.new(1, -20, 0, 40)
+btn2.Position = UDim2.new(0, 10, 0, 90)
+btn2.Text = "Auto Farm [OFF]"
+btn2.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+btn2.TextColor3 = Color3.new(1, 1, 1)
+
+-- Botões
+btn1.MouseButton1Click:Connect(function()
+    oneHitActive = not oneHitActive
+    btn1.Text = "One Hit Kill [" .. (oneHitActive and "ON" or "OFF") .. "]"
+end)
+
+btn2.MouseButton1Click:Connect(function()
+    autoFarmActive = not autoFarmActive
+    btn2.Text = "Auto Farm [" .. (autoFarmActive and "ON" or "OFF") .. "]"
+end)
